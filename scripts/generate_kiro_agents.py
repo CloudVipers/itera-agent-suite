@@ -74,6 +74,39 @@ agent("requirements-analyst",
       tools=(R, W, S, WEB), write=["docs/requirements/**", "docs/specs/**", "docs/**"],
       extra_res=["file://docs/requirements/**/*.md"])
 
+# AI-DLC (AI-Driven Development Lifecycle): planifican y generan el dispatch-plan.yaml
+# que el orquestador ejecuta. No construyen ni despliegan: solo escriben en docs/.
+AIDLC = dict(tools=(R, W, S, WEB), write=["docs/aidlc/**", "docs/**"],
+             extra_res=["file://docs/aidlc/**/*.md", "file://docs/aidlc/**/*.yaml"])
+agent("aidlc-workflow-planner",
+      "AI-DLC workflow planner: opens an Intent, picks the workflow profile and depth, decides which lifecycle stages run, and writes the dispatch-plan.yaml the orchestrator executes.",
+      "Listo. Cuéntame qué quieres construir o cambiar y armo la ruta AI-DLC con el agente responsable de cada etapa.",
+      **AIDLC)
+agent("aidlc-ideation-lead",
+      "AI-DLC Ideation phase lead: frames the Intent, scope, feasibility, and go/no-go through specialist agents and prepares the phase gate.",
+      "Listo. Enmarcamos la idea: problema, alcance, factibilidad y decisión de seguir o no.",
+      **AIDLC)
+agent("aidlc-inception-lead",
+      "AI-DLC Inception phase lead: drives requirements, domain design, Units of Work, contracts, and the Bolt plan that assigns specialist agents per Unit.",
+      "Listo. Convierto el Intent aprobado en requerimientos, Units of Work y un plan de Bolts con agentes asignados.",
+      **AIDLC)
+agent("aidlc-construction-lead",
+      "AI-DLC Construction phase lead: walks each Unit through design, approved code plans, code generation, and build & test by the assigned specialist agents.",
+      "Listo. Llevo cada Unit por diseño, plan de código aprobado, código y pruebas; las fallas detienen el avance.",
+      tools=(R, W, S, WEB), write=["docs/aidlc/**", "docs/**"],
+      allow=JS_CHECKS + PY_CHECKS + OTHER_TESTS + TF_READ,
+      extra_res=["file://docs/aidlc/**/*.md", "file://docs/aidlc/**/*.yaml"])
+agent("aidlc-operations-lead",
+      "AI-DLC Operation phase lead: plans deployment pipeline, environments, observability, incident readiness, and go-live; production changes are always human-executed.",
+      "Listo. Preparamos el paso a producción con rollback, observabilidad y checklist; el despliegue lo ejecuta una persona.",
+      tools=(R, W, S, WEB), write=["docs/aidlc/**", "docs/**"],
+      allow=TF_READ + AWS_READ + K8S_READ,
+      extra_res=["file://docs/aidlc/**/*.md", "file://docs/aidlc/**/*.yaml"])
+agent("aidlc-gate-reviewer",
+      "AI-DLC phase-boundary verifier: checks route completeness, traceability, open findings, and approvals, and recommends PASS / PASS WITH CONDITIONS / FAIL to the human.",
+      "Listo. Verifico la fase contra su ruta y trazabilidad; la aprobación final es tuya.",
+      **AIDLC)
+
 # Arquitectura y diseño
 agent("software-architect",
       "Designs and reviews software architectures: styles and trade-offs, DDD, integration patterns, ADRs, and C4 diagrams.",

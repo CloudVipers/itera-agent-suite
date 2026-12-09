@@ -1,10 +1,10 @@
 # ITera Agent Suite
 
-> **175 agentes especializados: requerimientos, arquitectura, desarrollo (web, backend, mobile, 10+ lenguajes), QA, ciberseguridad, IAM multicloud, DevOps/DevSecOps, IaC, observabilidad y SRE, bases de datos, datos e IA, FinOps, multicloud (AWS, Azure, GCP, IBM, OCI), regulación y derecho, RRHH, gestión y liderazgo, videojuegos, audio y 3D, y blockchain — coordinados por un agente orquestador.**
+> **181 agentes especializados: ciclo de vida AI-DLC, requerimientos, arquitectura, desarrollo (web, backend, mobile, 10+ lenguajes), QA, ciberseguridad, IAM multicloud, DevOps/DevSecOps, IaC, observabilidad y SRE, bases de datos, datos e IA, FinOps, multicloud (AWS, Azure, GCP, IBM, OCI), regulación y derecho, RRHH, gestión y liderazgo, videojuegos, audio y 3D, y blockchain — coordinados por un agente orquestador.**
 > Compatibles con Kiro IDE y Claude (web/API/Projects).
 
 **Creado por**: Stiven Avila | **Organización**: ITera
-**Versión**: 4.0.0 | **Fecha**: 2026-11-12
+**Versión**: 4.1.0 | **Fecha**: 2026-12-09
 
 ---
 
@@ -16,6 +16,26 @@
 |---|--------|-------------|-----------|
 | 0 | **Agent Orchestrator** | Entiende la solicitud, la divide en tareas, enruta a los agentes correctos y consolida resultados | `.kiro/agents/agent-orchestrator/` |
 | 0.1 | **Requirements Analyst** | Entiende y traduce requerimientos (negocio ↔ técnico, ES ↔ EN): historias, Gherkin, NFRs, preguntas abiertas | `.kiro/agents/requirements-analyst/` |
+
+### Ciclo de Vida AI-DLC (palanca del orquestador)
+
+Basados en la metodología AI-DLC (AI-Driven Development Lifecycle) de AWS: **la IA propone, la persona decide**. Planifican el trabajo por fases (Ideation → Inception → Construction → Operation), lo dividen en *Units of Work* y *Bolts*, y escriben `docs/aidlc/<YYMMDD>-<intent>/dispatch-plan.yaml`: la lista de tareas con el agente responsable, dependencias, grupos paralelos y gates de aprobación que el **Agent Orchestrator** ejecuta.
+
+| # | Agente | Descripción | Kiro Path |
+|---|--------|-------------|-----------|
+| 0.2 | **AI-DLC Workflow Planner** | Abre el Intent, elige perfil (classic, feature, mvp, bugfix, infra…) y profundidad, y genera el `dispatch-plan.yaml` | `.kiro/agents/aidlc-workflow-planner/` |
+| 0.3 | **AI-DLC Ideation Lead** | Fase 1: problema, alcance, factibilidad, estimación y go/no-go | `.kiro/agents/aidlc-ideation-lead/` |
+| 0.4 | **AI-DLC Inception Lead** | Fase 2: requerimientos, diseño de dominio, Units of Work, contratos y plan de Bolts con agentes por Unit | `.kiro/agents/aidlc-inception-lead/` |
+| 0.5 | **AI-DLC Construction Lead** | Fase 3: diseño por Unit, plan de código aprobado, generación de código, build & test, CI | `.kiro/agents/aidlc-construction-lead/` |
+| 0.6 | **AI-DLC Operations Lead** | Fase 4: pipeline de despliegue, ambientes, observabilidad, go-live (lo ejecuta una persona), feedback | `.kiro/agents/aidlc-operations-lead/` |
+| 0.7 | **AI-DLC Gate Reviewer** | Verificación al cierre de cada fase: ruta completa, trazabilidad, hallazgos abiertos → PASS / FAIL | `.kiro/agents/aidlc-gate-reviewer/` |
+
+```
+Solicitud → Orchestrator → aidlc-workflow-planner → dispatch-plan.yaml
+                 ▲                                         │
+                 └── ejecuta tareas listas (en paralelo por grupo) → especialistas
+                     ← el lead de la fase acepta o pide cambios ← gates humanos por etapa/plan/fase
+```
 
 ### Seguridad
 
@@ -405,7 +425,7 @@ Cada agente solo tiene las herramientas y permisos que su función necesita:
 | `shell` → `allow` | Comandos de solo lectura y análisis de su dominio (`git diff`, `terraform plan`, `kubectl get`, linters, tests, escáneres) |
 | `shell` → `ask` | Lo que cambia algo pide confirmación: commits, push, instalar dependencias, `kubectl apply`, pruebas de carga, escaneos activos |
 | `shell` → `deny` | Bloqueado siempre: `terraform apply/destroy`, `kubectl delete`, leer Secrets de K8s, `git push --force`, `git reset --hard`, `rm -rf`, `sudo`, borrar recursos de AWS, publicar imágenes o paquetes |
-| `subagent` → `allow` | Solo el **Agent Orchestrator**: puede invocar a los otros 174 agentes |
+| `subagent` → `allow` | Solo el **Agent Orchestrator**: puede invocar a los otros 180 agentes |
 
 En Kiro un `deny` siempre gana sobre un `allow`. Lo que no coincide con ninguna regla pide aprobación en tiempo de ejecución.
 
@@ -449,6 +469,11 @@ Revisa la arquitectura RAG que estamos implementando con Bedrock: #File docs/arc
 **Orquestador:**
 ```
 Necesito llevar a producción esta nueva funcionalidad de pagos. Arma el plan con los agentes necesarios y consolida los hallazgos: #Folder src/payments/
+```
+
+**AI-DLC (ciclo completo):**
+```
+Quiero construir un portal de autogestión de facturas para clientes con login y pagos PSE. Arma la ruta AI-DLC y ejecútala por fases: #Folder src/
 ```
 
 **Requerimientos:**
@@ -510,11 +535,17 @@ done
 ```
 .
 ├── .kiro/
-│   └── agents/                          # 175 agentes: <agente>.json (config Kiro) + <agente>/agent.md (prompt)
+│   └── agents/                          # 181 agentes: <agente>.json (config Kiro) + <agente>/agent.md (prompt)
 │       ├── 3d-modeling.json + 3d-modeling/agent.md
 │       ├── accessibility.json + accessibility/agent.md
 │       ├── active-directory.json + active-directory/agent.md
 │       ├── agent-orchestrator.json + agent-orchestrator/agent.md
+│       ├── aidlc-construction-lead.json + aidlc-construction-lead/agent.md
+│       ├── aidlc-gate-reviewer.json + aidlc-gate-reviewer/agent.md
+│       ├── aidlc-ideation-lead.json + aidlc-ideation-lead/agent.md
+│       ├── aidlc-inception-lead.json + aidlc-inception-lead/agent.md
+│       ├── aidlc-operations-lead.json + aidlc-operations-lead/agent.md
+│       ├── aidlc-workflow-planner.json + aidlc-workflow-planner/agent.md
 │       ├── ai-agent-developer.json + ai-agent-developer/agent.md
 │       ├── ai-governance.json + ai-governance/agent.md
 │       ├── ai-llm-security.json + ai-llm-security/agent.md
