@@ -9,7 +9,7 @@
     {
       "name": "itera-agent-suite",
       "description": "181 agentes especializados de ITera como subagentes de Claude Code",
-      "version": "4.1.0",
+      "version": "4.2.0",
       "source": "./plugins/itera-agent-suite",
       "category": "development"
     }
