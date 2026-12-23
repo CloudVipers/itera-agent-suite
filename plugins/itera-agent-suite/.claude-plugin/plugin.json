@@ -1,0 +1,9 @@
+{
+  "name": "itera-agent-suite",
+  "description": "181 agentes especializados de ITera (desarrollo, cloud, seguridad, datos, IA, AI-DLC) como subagentes de Claude Code. Generados desde .kiro/agents.",
+  "version": "4.1.0",
+  "author": {
+    "name": "ITera / CloudVipers"
+  },
+  "repository": "https://github.com/CloudVipers/itera-agent-suite"
+}

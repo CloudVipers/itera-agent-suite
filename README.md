@@ -1,7 +1,7 @@
 # ITera Agent Suite
 
 > **181 agentes especializados: ciclo de vida AI-DLC, requerimientos, arquitectura, desarrollo (web, backend, mobile, 10+ lenguajes), QA, ciberseguridad, IAM multicloud, DevOps/DevSecOps, IaC, observabilidad y SRE, bases de datos, datos e IA, FinOps, multicloud (AWS, Azure, GCP, IBM, OCI), regulación y derecho, RRHH, gestión y liderazgo, videojuegos, audio y 3D, y blockchain — coordinados por un agente orquestador.**
-> Compatibles con Kiro IDE y Claude (web/API/Projects).
+> Compatibles con Kiro IDE, Claude Code (plugin) y Claude (web/API/Projects).
 
 **Creado por**: Stiven Avila | **Organización**: ITera
 **Versión**: 4.1.0 | **Fecha**: 2026-12-09
@@ -485,14 +485,58 @@ Convierte este correo del cliente en historias de usuario con criterios de acept
 
 ## Uso en Claude
 
-### Opción 1: Claude Projects (recomendado)
+### Claude Code (instalación global, recomendado)
+
+Los 181 agentes vienen como **plugin de Claude Code** (`plugins/itera-agent-suite/`) y el repo es su propio **marketplace** (`.claude-plugin/marketplace.json`). Instalado así, quedan disponibles en **todos los proyectos** y se actualizan con un comando.
+
+Dentro de Claude Code:
+
+```
+/plugin marketplace add CloudVipers/itera-agent-suite
+/plugin install itera-agent-suite@cloudvipers
+```
+
+O desde la terminal:
+
+```bash
+claude plugin marketplace add CloudVipers/itera-agent-suite
+claude plugin install itera-agent-suite@cloudvipers
+```
+
+Actualizar cuando haya agentes nuevos:
+
+```bash
+claude plugin marketplace update cloudvipers
+claude plugin update itera-agent-suite@cloudvipers
+```
+
+Verificar: `/agents` lista los subagentes como `itera-agent-suite:<agente>` (por ejemplo `itera-agent-suite:code-reviewer`). Claude los usa solo cuando la tarea encaja con la descripción, o se piden por nombre:
+
+```
+Usa el agente itera-agent-suite:cloud-security para revisar infra/iam.tf
+```
+
+**Alternativa sin plugin** (copia los `.md` a `~/.claude/agents/`, sin prefijo y sin actualización automática; con una ruta como argumento instala solo en ese proyecto, p. ej. `<repo>/.claude/agents`):
+
+```bash
+git clone https://github.com/CloudVipers/itera-agent-suite.git
+cd itera-agent-suite && ./scripts/install_claude_agents.sh
+```
+
+**Diferencias con Kiro:**
+
+- **Permisos:** las reglas `allow/ask/deny` de los JSON de Kiro no existen en un subagente de Claude Code. Aplican los permisos de tu sesión (modo de permisos y `permissions` en `settings.json`). Cada subagente solo recibe las herramientas que su JSON de Kiro le daba: `read` → Read/Grep/Glob, `write` → Write/Edit, `shell` → Bash, `web` → WebFetch/WebSearch.
+- **Orquestador:** en Claude Code un subagente no puede lanzar otros subagentes. `itera-agent-suite:agent-orchestrator` y los `aidlc-*` devuelven el plan (agentes, orden, grupos en paralelo, aprobaciones) y la conversación principal despacha cada tarea.
+- **Modelo:** usan el de la sesión (`model: inherit`).
+
+### Claude Projects (claude.ai)
 
 1. Crear un Project en [claude.ai](https://claude.ai)
 2. Copiar el contenido del `agent.md` correspondiente como **Project Instructions**
 3. Subir archivos de código como **Knowledge**
 4. Iniciar conversación
 
-### Opción 2: Claude API
+### Claude API
 
 ```python
 import anthropic
@@ -503,29 +547,14 @@ with open(".kiro/agents/cloud-security/agent.md") as f:
 
 client = anthropic.Anthropic()
 message = client.messages.create(
-    model="claude-sonnet-4-20250514",
-    max_tokens=8096,
+    model="claude-opus-5-5",
+    max_tokens=16000,
     system=system_prompt,
     messages=[
         {"role": "user", "content": "Analiza esta política IAM:\n\n```json\n{...}\n```"}
-    ]
+    ],
 )
-print(message.content[0].text)
-```
-
-### Opción 3: Script batch para múltiples agentes
-
-```bash
-#!/bin/bash
-# Ejecutar análisis con múltiples agentes sobre el mismo código
-AGENTS=("sast-security" "code-reviewer" "secure-development")
-CODE_FILE="src/auth/login.ts"
-
-for agent in "${AGENTS[@]}"; do
-    echo "=== Running: $agent ==="
-    # Usar tu herramienta CLI preferida para invocar Claude
-    # con el system prompt del agente y el archivo como input
-done
+print(next(b.text for b in message.content if b.type == "text"))
 ```
 
 ---
@@ -717,12 +746,20 @@ done
 │       ├── web-e2e-automation.json + web-e2e-automation/agent.md
 │       ├── windows-server.json + windows-server/agent.md
 │       └── yaml-best-practices.json + yaml-best-practices/agent.md
+├── .claude-plugin/
+│   └── marketplace.json                 # marketplace "cloudvipers" de Claude Code
+├── plugins/
+│   └── itera-agent-suite/               # plugin de Claude Code (generado, no editar a mano)
+│       ├── .claude-plugin/plugin.json
+│       └── agents/<agente>.md           # 181 subagentes con frontmatter
 ├── scripts/
-│   └── generate_kiro_agents.py          # genera los <agente>.json (permisos, herramientas, recursos)
+│   ├── generate_kiro_agents.py          # genera los <agente>.json (permisos, herramientas, recursos)
+│   ├── generate_claude_agents.py        # genera plugins/itera-agent-suite/agents desde .kiro/agents
+│   └── install_claude_agents.sh         # alternativa: copia los subagentes a ~/.claude/agents
 └── README.md
 ```
 
-Para agregar un agente: crea `.kiro/agents/<agente>/agent.md`, agrega su definición `agent(...)` en `scripts/generate_kiro_agents.py` y ejecuta `python3 scripts/generate_kiro_agents.py .`. El script falla si algún agente queda sin configuración. Después, agrega el agente al catálogo del orquestador (`agent-orchestrator/agent.md`).
+Para agregar un agente: crea `.kiro/agents/<agente>/agent.md`, agrega su definición `agent(...)` en `scripts/generate_kiro_agents.py` y ejecuta `python3 scripts/generate_kiro_agents.py .`. El script falla si algún agente queda sin configuración. Después, agrega el agente al catálogo del orquestador (`agent-orchestrator/agent.md`) y regenera el plugin de Claude Code con `python3 scripts/generate_claude_agents.py .` (`--check` falla si quedó desactualizado). Sube `version` en `plugins/itera-agent-suite/.claude-plugin/plugin.json` y en `.claude-plugin/marketplace.json` para que `claude plugin update` lo detecte.
 
 ---
 

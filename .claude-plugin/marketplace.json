@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "cloudvipers",
+  "description": "Plugins de Claude Code de CloudVipers / ITera",
+  "owner": {
+    "name": "CloudVipers"
+  },
+  "plugins": [
+    {
+      "name": "itera-agent-suite",
+      "description": "181 agentes especializados de ITera como subagentes de Claude Code",
+      "version": "4.1.0",
+      "source": "./plugins/itera-agent-suite",
+      "category": "development"
+    }
+  ]
+}
