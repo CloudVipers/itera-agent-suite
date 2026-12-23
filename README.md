@@ -782,11 +782,12 @@ print(next(b.text for b in message.content if b.type == "text"))
 ├── scripts/
 │   ├── generate_kiro_agents.py          # genera los <agente>.json (permisos, herramientas, recursos)
 │   ├── generate_claude_agents.py        # genera plugins/itera-agent-suite/agents desde .kiro/agents
+│   ├── sync_agent_catalog.py            # catálogo de agentes dentro de los prompts aidlc-workflow-planner e inception-lead
 │   └── install_claude_agents.sh         # alternativa: copia los subagentes a ~/.claude/agents
 └── README.md
 ```
 
-Para agregar un agente: crea `.kiro/agents/<agente>/agent.md`, agrega su definición `agent(...)` en `scripts/generate_kiro_agents.py` y ejecuta `python3 scripts/generate_kiro_agents.py .`. El script falla si algún agente queda sin configuración. Después, agrega el agente al catálogo del orquestador (`agent-orchestrator/agent.md`) y regenera el plugin de Claude Code con `python3 scripts/generate_claude_agents.py .` (`--check` falla si quedó desactualizado). Sube `version` en `plugins/itera-agent-suite/.claude-plugin/plugin.json` y en `.claude-plugin/marketplace.json` para que `claude plugin update` lo detecte.
+Para agregar un agente: crea `.kiro/agents/<agente>/agent.md`, agrega su definición `agent(...)` en `scripts/generate_kiro_agents.py` y ejecuta `python3 scripts/generate_kiro_agents.py .`. El script falla si algún agente queda sin configuración. Después, agrega el agente al catálogo del orquestador (`agent-orchestrator/agent.md`) actualiza el catálogo que usan los agentes AI-DLC con `python3 scripts/sync_agent_catalog.py .` y regenera el plugin de Claude Code con `python3 scripts/generate_claude_agents.py .` (`--check` falla si quedó desactualizado). Sube `version` en `plugins/itera-agent-suite/.claude-plugin/plugin.json` y en `.claude-plugin/marketplace.json` para que `claude plugin update` lo detecte.
 
 ---
 

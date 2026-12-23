@@ -49,14 +49,6 @@ REWRITES = [
         "same turn. If the Agent tool is not available in this session, return the plan "
         "(agents, order, parallel groups, gates) so the main conversation dispatches it.",
     ),
-    (
-        "exists in `.kiro/agents/`",
-        f"exists in the suite (`.kiro/agents/` in Kiro, `{PLUGIN}:<slug>` in Claude Code)",
-    ),
-    (
-        "real agent slug in `.kiro/agents/`",
-        f"real agent slug of the suite (`.kiro/agents/` in Kiro, `{PLUGIN}:<slug>` in Claude Code)",
-    ),
 ]
 
 
