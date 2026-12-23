@@ -503,12 +503,33 @@ claude plugin marketplace add CloudVipers/itera-agent-suite
 claude plugin install itera-agent-suite@cloudvipers
 ```
 
-Actualizar cuando haya agentes nuevos:
+La instalación es por usuario y por máquina: cada persona la hace una vez (el repo es público, no pide credenciales de GitHub). Después sirve en todos sus proyectos.
+
+Actualizar cuando haya agentes nuevos (solo funciona si ya se instaló con los comandos de arriba):
 
 ```bash
 claude plugin marketplace update cloudvipers
 claude plugin update itera-agent-suite@cloudvipers
 ```
+
+`update` solo trae cambios si se subió `version` en `plugins/itera-agent-suite/.claude-plugin/plugin.json` y en `.claude-plugin/marketplace.json`.
+
+**Para un equipo, sin pasos manuales:** agrega esto al `.claude/settings.json` del repo de trabajo y súbelo. Quien abra ese repo en Claude Code y lo marque como confiable recibe la propuesta de instalar el marketplace y el plugin:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "cloudvipers": {
+      "source": { "source": "github", "repo": "CloudVipers/itera-agent-suite" }
+    }
+  },
+  "enabledPlugins": {
+    "itera-agent-suite@cloudvipers": true
+  }
+}
+```
+
+Si el repo ya tiene `.claude/settings.json`, agrega solo esas dos claves a lo que ya existe.
 
 Verificar: `/agents` lista los subagentes como `itera-agent-suite:<agente>` (por ejemplo `itera-agent-suite:code-reviewer`). Claude los usa solo cuando la tarea encaja con la descripción, o se piden por nombre:
 
