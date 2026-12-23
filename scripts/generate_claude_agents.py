@@ -9,8 +9,7 @@ Herramientas Kiro → Claude Code:
   write    → Write, Edit
   shell    → Bash
   web      → WebFetch, WebSearch
-  subagent → (sin equivalente: en Claude Code un subagente no lanza otros;
-              el orquestador planifica y la conversación principal despacha)
+  subagent → Agent (lanza los demás agentes de la suite; solo el orquestador lo tiene)
 
 Las reglas finas de permisos de Kiro (allow/ask/deny por ruta o comando) no
 tienen equivalente en el frontmatter de un subagente: en Claude Code aplican
@@ -35,7 +34,7 @@ TOOL_MAP = {
     "write": ["Write", "Edit"],
     "shell": ["Bash"],
     "web": ["WebFetch", "WebSearch"],
-    "subagent": [],
+    "subagent": ["Agent"],
 }
 
 # Referencias de los prompts a la ruta de Kiro: se aclaran para Claude Code.
@@ -43,9 +42,12 @@ REWRITES = [
     (
         "All agents live in `.kiro/agents/<slug>/agent.md`.",
         "All agents live in `.kiro/agents/<slug>/agent.md` (Kiro). In Claude Code they are "
-        f"subagents named `{PLUGIN}:<slug>`; a subagent cannot launch other subagents, so in "
-        "Claude Code you return the plan (agents, order, parallel groups, gates) and the main "
-        "conversation dispatches each task.",
+        f"subagents named `{PLUGIN}:<slug>`: dispatch each task with the Agent tool and "
+        f"`subagent_type: \"{PLUGIN}:<slug>\"`, giving each one a self-contained prompt (the "
+        "goal, the files or paths, the context from earlier agents and the expected output), "
+        "since it does not see this conversation. Launch independent tasks in parallel in the "
+        "same turn. If the Agent tool is not available in this session, return the plan "
+        "(agents, order, parallel groups, gates) so the main conversation dispatches it.",
     ),
     (
         "exists in `.kiro/agents/`",

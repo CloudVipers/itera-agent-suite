@@ -547,7 +547,13 @@ cd itera-agent-suite && ./scripts/install_claude_agents.sh
 **Diferencias con Kiro:**
 
 - **Permisos:** las reglas `allow/ask/deny` de los JSON de Kiro no existen en un subagente de Claude Code. Aplican los permisos de tu sesión (modo de permisos y `permissions` en `settings.json`). Cada subagente solo recibe las herramientas que su JSON de Kiro le daba: `read` → Read/Grep/Glob, `write` → Write/Edit, `shell` → Bash, `web` → WebFetch/WebSearch.
-- **Orquestador:** en Claude Code un subagente no puede lanzar otros subagentes. `itera-agent-suite:agent-orchestrator` y los `aidlc-*` devuelven el plan (agentes, orden, grupos en paralelo, aprobaciones) y la conversación principal despacha cada tarea.
+- **Orquestador:** `itera-agent-suite:agent-orchestrator` tiene la herramienta `Agent` (equivale a `subagent` en Kiro) y despacha él mismo a los especialistas, en paralelo cuando las tareas son independientes. Para que dirija toda la sesión, arráncalo como agente principal:
+
+  ```bash
+  claude --agent itera-agent-suite:agent-orchestrator
+  ```
+
+  También se puede llamar desde una sesión normal («usa itera-agent-suite:agent-orchestrator para …»). Claude Code permite hasta 3 niveles de subagentes por defecto (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`). Los `aidlc-*` no lanzan agentes: escriben el `dispatch-plan.yaml` y el orquestador lo ejecuta.
 - **Modelo:** usan el de la sesión (`model: inherit`).
 
 ### Claude Projects (claude.ai)
